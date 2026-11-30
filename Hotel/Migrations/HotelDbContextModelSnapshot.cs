@@ -57,6 +57,44 @@ namespace Hotel.Migrations
                         {
                             t.HasCheckConstraint("CK_Booking_Dates", "[CheckIn] < [CheckOut]");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CheckIn = new DateTime(2024, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOut = new DateTime(2024, 6, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 1,
+                            NumberOfGuests = 0,
+                            RoomId = 1,
+                            Status = 0,
+                            TotalPrice = 0.0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CheckIn = new DateTime(2024, 6, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOut = new DateTime(2024, 6, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 2,
+                            NumberOfGuests = 0,
+                            RoomId = 2,
+                            Status = 0,
+                            TotalPrice = 0.0
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CheckIn = new DateTime(2024, 6, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOut = new DateTime(2024, 6, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 3,
+                            NumberOfGuests = 0,
+                            RoomId = 3,
+                            Status = 0,
+                            TotalPrice = 0.0
+                        });
                 });
 
             modelBuilder.Entity("Hotel.Models.Guest", b =>
@@ -86,6 +124,29 @@ namespace Hotel.Migrations
                         .IsUnique();
 
                     b.ToTable("Guests");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Email = "john.doe@example.com",
+                            Name = "John Doe",
+                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Email = "jane.smith@example.com",
+                            Name = "Jane Smith",
+                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Email = "alice.johnson@example.com",
+                            Name = "Alice Johnson",
+                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        });
                 });
 
             modelBuilder.Entity("Hotel.Models.Review", b =>
@@ -112,6 +173,24 @@ namespace Hotel.Migrations
                         .IsUnique();
 
                     b.ToTable("Reviews");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            BookingId = 1,
+                            Comment = "Great stay!",
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Rating = 5
+                        },
+                        new
+                        {
+                            Id = 2,
+                            BookingId = 3,
+                            Comment = "Average experience.",
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Rating = 3
+                        });
                 });
 
             modelBuilder.Entity("Hotel.Models.Room", b =>
@@ -140,6 +219,48 @@ namespace Hotel.Migrations
                     b.HasIndex("RoomTypeId");
 
                     b.ToTable("Rooms");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Floor = 0,
+                            IsActive = false,
+                            Number = 101,
+                            RoomTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Floor = 0,
+                            IsActive = false,
+                            Number = 102,
+                            RoomTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Floor = 0,
+                            IsActive = false,
+                            Number = 201,
+                            RoomTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Floor = 0,
+                            IsActive = false,
+                            Number = 202,
+                            RoomTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Floor = 0,
+                            IsActive = false,
+                            Number = 301,
+                            RoomTypeId = 3
+                        });
                 });
 
             modelBuilder.Entity("Hotel.Models.RoomType", b =>
@@ -168,6 +289,32 @@ namespace Hotel.Migrations
                         .IsUnique();
 
                     b.ToTable("RoomTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Capacity = 0,
+                            Description = "A room for one person",
+                            Name = "Single",
+                            PricePerNight = 50.0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Capacity = 0,
+                            Description = "A room for two people",
+                            Name = "Double",
+                            PricePerNight = 80.0
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Capacity = 0,
+                            Description = "A luxurious suite",
+                            Name = "Suite",
+                            PricePerNight = 150.0
+                        });
                 });
 
             modelBuilder.Entity("Hotel.Models.Booking", b =>
