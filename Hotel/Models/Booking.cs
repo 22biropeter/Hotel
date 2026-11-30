@@ -36,5 +36,6 @@ namespace Hotel.Models
         public Guest Guest { get; set; }
         public Room Room { get; set; }
 
+        public Review? Review { get; set; }
     }
 }
