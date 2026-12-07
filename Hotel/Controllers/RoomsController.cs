@@ -49,7 +49,7 @@ public class RoomsController : ControllerBase
         };
     }
 
-    [HttpGet]
+    [HttpGet("paged")]
     public async Task<ActionResult<IEnumerable<RoomGetDTO>>> GetProducts(
     [FromQuery] int page = 1,
     [FromQuery] int size = 5)
