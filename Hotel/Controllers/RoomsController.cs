@@ -18,53 +18,40 @@ public class RoomsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<RoomGetDTO>>> GetRoom()
     {
-        return await _context.Rooms.Select(r => new RoomGetDTO
-        {
-            Id = r.Id,
-            Number = r.Number,
-            Floor = r.Floor,
-            IsActive = r.IsActive,
-            RoomType = r.RoomType
-        }).ToListAsync();
+        var rooms = await _context.Rooms
+            .Include(room => room.RoomType)
+            .AsNoTracking()
+            .ToListAsync();
+
+        return rooms.Select(RoomGetDTO.FromRoom).ToList();
     }
 
     // GET: api/Room/5
     [HttpGet("{id}")]
     public async Task<ActionResult<RoomGetDTO>> GetRoom(int id)
     {
-        var room = await _context.Rooms.FindAsync(id);
+        var room = await _context.Rooms
+            .Include(room => room.RoomType)
+            .AsNoTracking()
+            .SingleOrDefaultAsync(room => room.Id == id);
 
         if (room == null)
         {
             return NotFound();
         }
 
-        return new RoomGetDTO
-        {
-            Id = room.Id,
-            Number = room.Number,
-            Floor = room.Floor,
-            RoomType = room.RoomType,
-            IsActive = room.IsActive,
-        };
+        return RoomGetDTO.FromRoom(room);
     }
 
     [HttpGet("paged")]
-    public async Task<ActionResult<IEnumerable<RoomGetDTO>>> GetProducts(
+    public async Task<ActionResult<PagedResultDTO<RoomGetDTO>>> GetRoom(
     [FromQuery] int page = 1,
     [FromQuery] int size = 5)
     {
         var rooms = await _context.Rooms
+            .Include(room => room.RoomType)
             .Skip((page - 1) * size)
             .Take(size)
-            .Select(room => new RoomGetDTO
-            {
-                Id = room.Id,
-                Number = room.Number,
-                Floor = room.Floor,
-                RoomType = room.RoomType,
-                IsActive = room.IsActive,
-            })
             .ToListAsync();
 
         if (rooms.Count == 0)
@@ -72,7 +59,16 @@ public class RoomsController : ControllerBase
             return NotFound();
         }
 
-        return rooms;
+        var totalCount = await _context.Rooms.CountAsync();
+        var totalPages = (int)Math.Ceiling((double)totalCount / size);
+
+        return new PagedResultDTO<RoomGetDTO>
+        {
+            Items = rooms.Select(RoomGetDTO.FromRoom).ToList(),
+            Page = page,
+            PageSize = size,
+            TotalCount = totalCount,
+        };
     }
 
     // PUT: api/Room/5
@@ -92,11 +88,7 @@ public class RoomsController : ControllerBase
             return BadRequest($"Room type with ID {room.RoomTypeId} does not exist.");
         }
 
-        existingRoom.Number = room.Number;
-        existingRoom.Floor = room.Floor;
-        existingRoom.IsActive = room.IsActive;
-        existingRoom.RoomTypeId = room.RoomTypeId;
-
+        RoomPutDTO.SetRoom(existingRoom, room);
 
         try
         {
@@ -127,13 +119,12 @@ public class RoomsController : ControllerBase
             return BadRequest($"Room type with ID {room.RoomTypeId} does not exist.");
         }
 
-        var newRoom = new Room
+        if (await _context.Rooms.AnyAsync(r => r.Number == room.Number))
         {
-            Number = room.Number,
-            Floor = room.Floor,
-            RoomTypeId = room.RoomTypeId,
-            IsActive = room.IsActive
-        };
+            return Conflict($"Room number {room.Number} already exists.");
+        }
+
+        var newRoom = RoomPostDTO.ToRoom(room);
 
         _context.Rooms.Add(newRoom);
         await _context.SaveChangesAsync();

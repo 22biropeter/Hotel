@@ -12,5 +12,17 @@ namespace Hotel.DTOs
         public int Capacity { get; set; }
         public double PricePerNight { get; set; }
         public string? Description { get; set; }
+
+        public static RoomTypeGetDTO FromRoomType(RoomType roomType)
+        {
+            return new RoomTypeGetDTO
+            {
+                Id = roomType.Id,
+                Name = roomType.Name,
+                Capacity = roomType.Capacity,
+                Description = roomType.Description,
+                PricePerNight = roomType.PricePerNight,
+            };
+        }
     }
 }
