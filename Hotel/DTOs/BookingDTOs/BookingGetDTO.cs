@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using Hotel.DTOs.RoomDTOs;
+using Hotel.DTOs.GuestDTOs;
 
 namespace Hotel.DTOs.BookingDTOs
 {
@@ -15,9 +16,7 @@ namespace Hotel.DTOs.BookingDTOs
         public EStatus Status { get; set; }
         public double TotalPrice { get; set; }
         public DateTime CreatedAt { get; set; }
-
-        //TODO: Add GuestGetDTO
-        //public GuestGetDTO Guest { get; set; }
+        public GuestGetDTO Guest { get; set; }
         public RoomGetDTO Room { get; set; }
 
         public static BookingGetDTO FromBooking(Booking booking)
@@ -31,7 +30,8 @@ namespace Hotel.DTOs.BookingDTOs
                 Status = booking.Status,
                 TotalPrice = booking.TotalPrice,
                 CreatedAt = booking.CreatedAt,
-                Room = RoomGetDTO.FromRoom(booking.Room)
+                Room = RoomGetDTO.FromRoom(booking.Room),
+                Guest = GuestGetDTO.FromGuest(booking.Guest)
             };
         }
     }
