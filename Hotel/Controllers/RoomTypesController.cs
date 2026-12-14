@@ -92,6 +92,11 @@ public class RoomTypesController : ControllerBase
             return NotFound();
         }
 
+        if (_context.RoomTypes.Any(t => t.Name == roomtype.Name && t.Id != id))
+        {
+            return BadRequest($"A room type with '{roomtype.Name}' name already exists.");
+        }
+
         RoomTypePutDTO.SetRoomType(existingRoomType, roomtype);
 
         try

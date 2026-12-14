@@ -14,7 +14,6 @@ namespace Hotel.Models
         public string? Comment { get; set; }
         [Required]
         public DateTime CreatedAt { get; set; }
-
         public Booking Booking { get; set; }
     }
 }

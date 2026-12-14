@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Hotel.Models;
 using Hotel.Data;
+using Hotel.DTOs;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -15,15 +16,73 @@ public class ReviewsController : ControllerBase
 
     // GET: api/Review
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Review>>> GetReview()
+    public async Task<ActionResult<IEnumerable<ReviewGetDTO>>> GetReview()
     {
-        return await _context.Reviews.ToListAsync();
+        var reviews = await _context.Reviews
+            .Include(review => review.Booking)
+                .ThenInclude(booking => booking.Room)
+                    .ThenInclude(room => room.RoomType)
+            .AsNoTracking()
+            .ToListAsync();
+
+        return reviews.Select(ReviewGetDTO.FromReview).ToList();
     }
 
     // GET: api/Review/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<Review>> GetReview(int id)
+    public async Task<ActionResult<ReviewGetDTO>> GetReview(int id)
     {
+        var review = await _context.Reviews
+            .Include(review => review.Booking)
+                .ThenInclude(booking => booking.Room)
+                    .ThenInclude(room => room.RoomType)
+            .AsNoTracking()
+            .SingleOrDefaultAsync(review => review.Id == id);
+
+        if (review == null)
+        {
+            return NotFound();
+        }
+
+        return ReviewGetDTO.FromReview(review);
+    }
+
+    [HttpGet("paged")]
+    public async Task<ActionResult<PagedResultDTO<ReviewGetDTO>>> GetReview(
+    [FromQuery] int page = 1,
+    [FromQuery] int size = 5)
+    {
+        var reviews = await _context.Reviews
+            .Include(review => review.Booking)
+                .ThenInclude(booking => booking.Room)
+                    .ThenInclude(room => room.RoomType)
+            .Skip((page - 1) * size)
+            .Take(size)
+            .ToListAsync();
+
+        if (reviews.Count == 0)
+        {
+            return NotFound();
+        }
+
+        var totalCount = await _context.Reviews.CountAsync();
+        var totalPages = (int)Math.Ceiling((double)totalCount / size);
+
+        return new PagedResultDTO<ReviewGetDTO>
+        {
+            Items = reviews.Select(ReviewGetDTO.FromReview).ToList(),
+            Page = page,
+            PageSize = size,
+            TotalCount = totalCount,
+        };
+    }
+
+    // PUT: api/Review/5
+    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+    [HttpPut("{id}")]
+    public async Task<IActionResult> PutReview(int? id, ReviewPutDTO reviewDTO)
+    {
+
         var review = await _context.Reviews.FindAsync(id);
 
         if (review == null)
@@ -31,20 +90,12 @@ public class ReviewsController : ControllerBase
             return NotFound();
         }
 
-        return review;
-    }
-
-    // PUT: api/Review/5
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutReview(int? id, Review review)
-    {
-        if (id != review.Id)
+        if (!await _context.Bookings.AnyAsync(b => b.Id == review.BookingId))
         {
-            return BadRequest();
+            return BadRequest($"Booking with ID {review.BookingId} does not exist.");
         }
 
-        _context.Entry(review).State = EntityState.Modified;
+        ReviewPutDTO.SetReview(review, reviewDTO);
 
         try
         {
@@ -68,8 +119,11 @@ public class ReviewsController : ControllerBase
     // POST: api/Review
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Review>> PostReview(Review review)
+    public async Task<ActionResult<Review>> PostReview(ReviewPostDTO reviewDTO)
     {
+
+        var review = ReviewPostDTO.ToReview(reviewDTO);
+
         _context.Reviews.Add(review);
         await _context.SaveChangesAsync();
 
