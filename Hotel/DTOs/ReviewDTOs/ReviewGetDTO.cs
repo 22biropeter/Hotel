@@ -20,7 +20,6 @@ namespace Hotel.DTOs.ReviewDTOs
             return new ReviewGetDTO
             {
                 Id = review.Id,
-                BookingId = review.BookingId,
                 Rating = review.Rating,
                 Comment = review.Comment,
                 CreatedAt = review.CreatedAt,
