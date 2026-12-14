@@ -55,7 +55,12 @@ namespace Hotel.Controllers
         [HttpGet("paged")]
         public async Task<ActionResult<PagedResultDTO<BookingGetDTO>>> GetBooking(
         [FromQuery] int page = 1,
-        [FromQuery] int size = 5)
+        [FromQuery] int size = 5,
+        [FromQuery] int? status = null,
+        [FromQuery] int? guest = null,
+        [FromQuery] int? room = null,
+        [FromQuery] DateTime? checkIn = null,
+        [FromQuery] DateTime? checkOut = null)
         {
             var bookings = await _context.Bookings
                 .Include(b => b.Guest)
@@ -63,6 +68,11 @@ namespace Hotel.Controllers
                 .ThenInclude(r => r.RoomType)
                 .Skip((page - 1) * size)
                 .Take(size)
+                .Where(b => b.Status == (EStatus?)status || status == null)
+                .Where(b => b.Guest.Id == guest || guest == null)
+                .Where(b => b.Room.Id == room || room == null)
+                .Where(b => b.CheckIn >= checkIn || checkIn == null)
+                .Where(b => b.CheckOut <= checkOut || checkOut == null)
                 .ToListAsync();
 
             if (bookings.Count == 0)
@@ -70,7 +80,7 @@ namespace Hotel.Controllers
                 return NotFound();
             }
 
-            var totalCount = await _context.Bookings.CountAsync();
+            var totalCount = bookings.Count();
             var totalPages = (int)Math.Ceiling((double)totalCount / size);
 
             return new PagedResultDTO<BookingGetDTO>
