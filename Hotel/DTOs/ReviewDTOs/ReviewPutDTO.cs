@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 
-namespace Hotel.DTOs
+namespace Hotel.DTOs.ReviewDTOs
 {
     [ModelMetadataType(typeof(Review))]
     public class ReviewPutDTO

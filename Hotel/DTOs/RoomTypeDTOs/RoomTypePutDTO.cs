@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 using Hotel.Models;
 
-namespace Hotel.DTOs
+namespace Hotel.DTOs.RoomTypeDTOs
 {
     [ModelMetadataType(typeof(RoomType))]
     public class RoomTypePutDTO

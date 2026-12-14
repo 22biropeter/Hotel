@@ -1,6 +1,6 @@
 ﻿using Hotel.Models;
 
-namespace Hotel.DTOs
+namespace Hotel.DTOs.ReviewDTOs
 {
     public class ReviewPostDTO
     {

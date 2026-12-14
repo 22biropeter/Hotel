@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Hotel.Models;
 using Hotel.Data;
 using Hotel.DTOs;
+using Hotel.DTOs.ReviewDTOs;
 
 [Route("api/[controller]")]
 [ApiController]

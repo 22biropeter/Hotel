@@ -1,9 +1,9 @@
 ﻿using Hotel.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
-using Hotel.DTOs;
+using Hotel.DTOs.RoomDTOs;
 
-namespace Hotel.DTOs
+namespace Hotel.DTOs.BookingDTOs
 {
     [ModelMetadataType(typeof(Booking))]
     public class BookingGetDTO
