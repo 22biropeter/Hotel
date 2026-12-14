@@ -88,6 +88,11 @@ public class RoomsController : ControllerBase
             return BadRequest($"Room type with ID {room.RoomTypeId} does not exist.");
         }
 
+        if (await _context.Rooms.AnyAsync(r => r.Number == room.Number && r.Id != id))
+        {
+            return Conflict($"Room number {room.Number} already exists.");
+        }
+
         RoomPutDTO.SetRoom(existingRoom, room);
 
         try
