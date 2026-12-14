@@ -1,7 +1,7 @@
 ﻿using Hotel.Models;
 using System.ComponentModel.DataAnnotations;
 
-namespace Hotel.DTOs
+namespace Hotel.DTOs.GuestDTOs
 {
     public class GuestPostDTO
     {

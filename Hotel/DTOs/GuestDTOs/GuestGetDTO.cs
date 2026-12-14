@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 
-namespace Hotel.DTOs
+namespace Hotel.DTOs.GuestDTOs
 {
     [ModelMetadataType(typeof(Guest))]
     public class GuestGetDTO
