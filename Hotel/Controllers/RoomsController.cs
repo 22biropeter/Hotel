@@ -47,10 +47,52 @@ public class RoomsController : ControllerBase
     [HttpGet("paged")]
     public async Task<ActionResult<PagedResultDTO<RoomGetDTO>>> GetRoom(
     [FromQuery] int page = 1,
-    [FromQuery] int size = 5)
+    [FromQuery] int size = 5,
+    [FromQuery] DateTime? checkIn = null,
+    [FromQuery] DateTime? checkOut = null,
+    [FromQuery] int? capacity = null)
     {
-        var rooms = await _context.Rooms
+        if (page < 1 || size < 1)
+        {
+            return BadRequest("page and size must be greater than zero.");
+        }
+
+        if (checkIn.HasValue != checkOut.HasValue)
+        {
+            return BadRequest("checkIn and checkOut must be provided together.");
+        }
+
+        if (checkIn.HasValue && checkIn >= checkOut)
+        {
+            return BadRequest("checkIn must be earlier than checkOut.");
+        }
+
+        if (capacity.HasValue && capacity < 0)
+        {
+            return BadRequest("capacity cannot be negative.");
+        }
+
+        var roomsQuery = _context.Rooms
             .Include(room => room.RoomType)
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (checkIn.HasValue && checkOut.HasValue)
+        {
+            roomsQuery = roomsQuery.Where(room => room.IsActive
+                && !room.Bookings.Any(booking =>
+                    booking.Status != EStatus.Cancelled
+                    && booking.CheckIn < checkOut.Value
+                    && booking.CheckOut > checkIn.Value));
+        }
+
+        if (capacity.HasValue)
+        {
+            roomsQuery = roomsQuery.Where(room => room.RoomType.Capacity >= capacity.Value);
+        }
+
+        var totalCount = await roomsQuery.CountAsync();
+        var rooms = await roomsQuery
             .Skip((page - 1) * size)
             .Take(size)
             .ToListAsync();
@@ -60,7 +102,6 @@ public class RoomsController : ControllerBase
             return NotFound();
         }
 
-        var totalCount = await _context.Rooms.CountAsync();
         var totalPages = (int)Math.Ceiling((double)totalCount / size);
 
         return new PagedResultDTO<RoomGetDTO>
